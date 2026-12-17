@@ -479,6 +479,13 @@ h1 { margin: 0; font-size: 2rem; letter-spacing: -.05em; line-height: 1.05; disp
 .school-report-print-schools {
   display: none;
 }
+.campaign-print-scope { display: none; }
+.campaign-students-title {
+  margin: 18px 0 10px;
+  color: #355238;
+  font-size: 18px;
+}
+.campaign-students-title span { color: #6f8268; font-size: 14px; }
 .muted { color: var(--muted); }
 .empty-box {
   min-height: 120px;
@@ -1445,6 +1452,11 @@ td { padding: 15px 14px; border-bottom: 1px solid rgba(111,143,98,.08); color: #
   margin: 0;
 }
 
+@page campaign-report {
+  size: A4 portrait;
+  margin: 10mm 9mm 17mm;
+}
+
 @media print {
   * {
     -webkit-print-color-adjust: exact !important;
@@ -1976,6 +1988,82 @@ td { padding: 15px 14px; border-bottom: 1px solid rgba(111,143,98,.08); color: #
   .report-company-footer span {
     font-size: 7px !important;
     line-height: 1.15 !important;
+  }
+  .campaign-report-page {
+    page: campaign-report;
+    display: block !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  .campaign-report-page .report-print-header {
+    justify-content: flex-start !important;
+    margin-bottom: 5mm !important;
+  }
+  .campaign-print-scope {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2mm 5mm;
+    margin-bottom: 5mm;
+    padding: 3mm;
+    border: 1px solid #d9e3d3;
+    border-radius: 3mm;
+    color: #355238;
+    font-size: 9px;
+    line-height: 1.3;
+  }
+  .campaign-print-scope span { overflow-wrap: anywhere; }
+  .campaign-report-page .campaign-report-grid {
+    display: block !important;
+  }
+  .campaign-report-page .campaign-report-grid .panel {
+    min-height: 0 !important;
+    margin-bottom: 4mm;
+    break-inside: avoid-page;
+    box-shadow: none !important;
+  }
+  .campaign-report-page .panel h2 { padding: 3mm !important; font-size: 11px !important; }
+  .campaign-report-page .panel-body { padding: 0 3mm 2mm !important; }
+  .campaign-students-title {
+    margin: 5mm 0 2mm !important;
+    font-size: 13px !important;
+    break-after: avoid-page;
+  }
+  .campaign-report-page .data-block,
+  .campaign-report-page .table-wrap,
+  .campaign-report-page table {
+    overflow: visible !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    border-radius: 0 !important;
+  }
+  .campaign-report-page .data-block {
+    padding: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+  }
+  .campaign-report-page table { table-layout: fixed; font-size: 9px; }
+  .campaign-report-page thead { display: table-header-group !important; }
+  .campaign-report-page tbody { display: table-row-group !important; }
+  .campaign-report-page tr { display: table-row !important; break-inside: avoid-page; }
+  .campaign-report-page th,
+  .campaign-report-page td {
+    display: table-cell !important;
+    width: auto !important;
+    padding: 2mm 1.5mm !important;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+  }
+  .campaign-report-page td::before { display: none !important; }
+  .campaign-report-page .data-block th:nth-child(1) { width: 23%; }
+  .campaign-report-page .data-block th:nth-child(2) { width: 32%; }
+  .campaign-report-page .data-block th:nth-child(3) { width: 10%; }
+  .campaign-report-page .data-block th:nth-child(4) { width: 17%; }
+  .campaign-report-page .data-block th:nth-child(5) { width: 7%; }
+  .campaign-report-page .data-block th:nth-child(6) { width: 11%; }
+  .campaign-report-page .report-company-footer {
+    left: 9mm !important;
+    right: 9mm !important;
+    bottom: 2mm !important;
   }
 }
 

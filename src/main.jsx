@@ -4163,7 +4163,9 @@ function ReportCampaign() {
       if (filters.city && item.city !== filters.city) return false;
       if (filters.zone && item.zone !== filters.zone) return false;
       if (filters.schoolId && String(item.schoolId) !== String(filters.schoolId)) return false;
-      if (selectedCampaign && !isEvaluationInCampaign(item.evaluation, selectedCampaign)) return false;
+      if (selectedCampaign && !item.selectedCampaignIdentityMatch && (
+        item.evaluation.campaignId || item.evaluation.campaignName || !isEvaluationInCampaign(item.evaluation, selectedCampaign)
+      )) return false;
 
       const shouldApplyDateFilter = !dateFilterIsCampaignPeriod || !item.selectedCampaignIdentityMatch;
       if (shouldApplyDateFilter && filters.startDate && (!item.evaluationDate || item.evaluationDate < filters.startDate)) return false;
@@ -4224,12 +4226,22 @@ function ReportCampaign() {
     return acc;
   }, {})).sort((left, right) => left[0].localeCompare(right[0], "pt-BR", { numeric: true })), [filteredRows]);
 
-  const latestRows = useMemo(() => [...filteredRows]
-    .sort((left, right) => new Date(right.evaluatedAt || 0) - new Date(left.evaluatedAt || 0))
-    .slice(0, 20), [filteredRows]);
+  const studentRows = useMemo(() => [...filteredRows]
+    .sort((left, right) => left.schoolName.localeCompare(right.schoolName, "pt-BR")
+      || left.studentName.localeCompare(right.studentName, "pt-BR")
+      || String(right.evaluatedAt || "").localeCompare(String(left.evaluatedAt || ""))), [filteredRows]);
+
+  const reportScope = [
+    ["Estado", filters.state || "Todos"],
+    ["Cidade", filters.city || "Todas"],
+    ["Zona", filters.zone || "Todas"],
+    ["Escola", findById(data.schools || [], filters.schoolId)?.name || "Todas"],
+    ["Campanha", selectedCampaign?.name || "Todas"],
+    ["Período", `${formatDate(filters.startDate) || "Início livre"} a ${formatDate(filters.endDate) || "Fim livre"}`],
+  ];
 
   return (
-    <PageCard title="Resumo de Campanha Nutricional" crumb="Relatorios" icon={<ClipboardList className="title-icon" />} className="report-page">
+    <PageCard title="Resumo de Campanha Nutricional" crumb="Relatorios" icon={<ClipboardList className="title-icon" />} className="report-page campaign-report-page">
       <div className="report-filter">
         <SelectField label="Estado" value={filters.state} onChange={(event) => updateFilter("state", event.target.value)} options={stateOptions} />
         <SelectField label="Cidade" value={filters.city} onChange={(event) => updateFilter("city", event.target.value)} options={cityOptions} />
@@ -4249,6 +4261,10 @@ function ReportCampaign() {
           <button className="btn outline success-text" type="button" onClick={clearFilters}>Limpar</button>
           <button className="btn outline danger-text" type="button" onClick={() => window.print()}>Gerar PDF</button>
         </div>
+      </div>
+
+      <div className="campaign-print-scope" aria-label="Filtros aplicados ao relatório">
+        {reportScope.map(([label, value]) => <span key={label}><strong>{label}:</strong> {value}</span>)}
       </div>
 
       {filteredRows.length ? (
@@ -4298,10 +4314,11 @@ function ReportCampaign() {
             </Panel>
           </div>
 
+          <h2 className="campaign-students-title">Avaliações dos alunos <span>({studentRows.length})</span></h2>
           <DataBlock>
             <Table
               headers={["Aluno", "Escola", "Serie", "Classificacao", "IMC", "Data"]}
-              rows={latestRows.map((item) => [
+              rows={studentRows.map((item) => [
                 item.studentName,
                 item.schoolName,
                 item.grade || "-",
